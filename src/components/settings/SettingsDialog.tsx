@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button"
 import { Plus } from "lucide-react"
 import { ChannelList } from "./ChannelList"
 import { ChannelForm } from "./ChannelForm"
+import { TvModelPicker } from "./TvModelPicker"
 
 interface SettingsDialogProps {
   open: boolean
@@ -36,7 +37,7 @@ export function SettingsDialog({ open, onOpenChange }: SettingsDialogProps) {
     >
       <DialogContent className="max-h-[85vh] overflow-hidden">
         <DialogHeader>
-          <DialogTitle>Настройка каналов</DialogTitle>
+          <DialogTitle>Настройки</DialogTitle>
           <DialogDescription>
             YouTube, Rutube, VK Видео или Instagram. Порядок задаёт номер канала.
           </DialogDescription>
@@ -57,6 +58,13 @@ export function SettingsDialog({ open, onOpenChange }: SettingsDialogProps) {
               <Plus className="size-4" />
               Добавить канал
             </Button>
+            <Separator />
+            <div className="flex flex-col gap-2">
+              <div className="text-sm text-muted-foreground">
+                Модель телевизора
+              </div>
+              <TvModelPicker />
+            </div>
           </div>
         )}
 

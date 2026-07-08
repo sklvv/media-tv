@@ -35,7 +35,7 @@ export function ControlPanel() {
     ? "#3a0d0d"
     : switching
       ? "#ffd24a"
-      : "#41ff5e"
+      : "var(--tv-led-on)"
 
   return (
     <div className="flex items-center gap-5">
@@ -49,7 +49,7 @@ export function ControlPanel() {
             animation: switching ? "blink 0.28s steps(1) infinite" : undefined,
           }}
         />
-        <span className="text-[0.5rem] uppercase tracking-widest text-zinc-600">
+        <span className="tv-label text-[0.5rem] uppercase tracking-widest">
           Power
         </span>
       </div>

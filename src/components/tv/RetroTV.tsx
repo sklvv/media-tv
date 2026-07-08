@@ -1,3 +1,6 @@
+import { useAppSelector } from "@/app/hooks"
+import { TV_MODELS } from "@/features/tv/tvModels"
+import { cn } from "@/lib/utils"
 import { TVScreen } from "./TVScreen"
 import { ControlPanel } from "./ControlPanel"
 
@@ -5,20 +8,17 @@ import { ControlPanel } from "./ControlPanel"
  * Корпус ретро-телевизора: пластиковый кейс, утопленное CRT-обрамление
  * с экраном (4:3), справа — «бренд» и декоративный регулятор, снизу —
  * панель управления (LED, кнопки, динамик).
+ * Вид (цвета, радиусы, бренд) задаётся выбранной моделью через --tv-* переменные.
  */
 export function RetroTV() {
+  const model = useAppSelector((s) => s.tv.model)
+  const spec = TV_MODELS[model]
+
   return (
-    <div className="tv-case relative rounded-[2.2rem] p-5 sm:p-7">
+    <div className={cn("tv-case relative p-5 sm:p-7", spec.className)}>
       <div className="flex flex-col gap-5 sm:flex-row">
         {/* CRT-обрамление + экран */}
-        <div
-          className="relative rounded-[1.4rem] p-3"
-          style={{
-            background: "linear-gradient(160deg,#2a2a2e,#101012)",
-            boxShadow:
-              "inset 0 3px 10px rgba(0,0,0,0.9), inset 0 -2px 6px rgba(255,255,255,0.05)",
-          }}
-        >
+        <div className="tv-bezel relative rounded-[1.4rem] p-3">
           <div
             className="relative overflow-hidden rounded-[0.8rem]"
             style={{
@@ -34,21 +34,12 @@ export function RetroTV() {
 
         {/* Боковая панель бренда */}
         <div className="flex flex-row items-center justify-between sm:w-28 sm:flex-col sm:items-center sm:justify-start sm:gap-6 sm:pt-2">
-          <div
-            className="text-lg font-bold uppercase tracking-tight text-zinc-700"
-            style={{ textShadow: "0 1px 0 rgba(255,255,255,0.35)" }}
-          >
-            Электрон
+          <div className="tv-brand text-lg font-bold uppercase tracking-tight">
+            {spec.brandLabel}
           </div>
           {/* декоративный регулятор */}
           <div
-            className="h-12 w-12 rounded-full sm:h-14 sm:w-14"
-            style={{
-              background:
-                "radial-gradient(circle at 38% 32%, #55555c, #2a2a30 70%)",
-              boxShadow:
-                "inset 0 2px 3px rgba(255,255,255,0.25), inset 0 -3px 5px rgba(0,0,0,0.6), 0 3px 5px rgba(0,0,0,0.5)",
-            }}
+            className="tv-knob h-12 w-12 rounded-full sm:h-14 sm:w-14"
             aria-hidden
           />
           <div className="tv-speaker hidden h-16 w-8 sm:block" aria-hidden />

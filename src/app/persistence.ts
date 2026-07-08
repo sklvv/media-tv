@@ -23,7 +23,9 @@ import {
   volumeUp,
   volumeDown,
   channelSelected,
+  modelChanged,
 } from "@/features/tv/tvSlice"
+import { DEFAULT_TV_MODEL, isTvModelId } from "@/features/tv/tvModels"
 
 const STORAGE_KEY = "media-tv:v1"
 const VERSION = 1
@@ -34,6 +36,7 @@ interface PersistedState {
   channels: Channel[]
   volume: number
   lastChannelId: string | null
+  model?: string
 }
 
 /** Читает состояние из localStorage для preloadedState стора. */
@@ -52,6 +55,7 @@ export function loadState(): AppState | undefined {
         currentChannelId: data.lastChannelId ?? null,
         switching: false,
         osd: "none",
+        model: isTvModelId(data.model) ? data.model : DEFAULT_TV_MODEL,
       },
     }
   } catch {
@@ -66,6 +70,7 @@ function saveState(state: AppState) {
       channels: state.channels.items,
       volume: state.tv.volume,
       lastChannelId: state.tv.currentChannelId,
+      model: state.tv.model,
     }
     localStorage.setItem(STORAGE_KEY, JSON.stringify(payload))
   } catch {
@@ -85,7 +90,8 @@ persistenceListener.startListening({
     volumeChanged,
     volumeUp,
     volumeDown,
-    channelSelected
+    channelSelected,
+    modelChanged
   ),
   effect: async (_action, api) => {
     api.cancelActiveListeners()

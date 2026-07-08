@@ -1,4 +1,5 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit"
+import { DEFAULT_TV_MODEL, type TvModelId } from "./tvModels"
 
 export type Power = "on" | "off" | "turning-off"
 export type Osd = "channel" | "volume" | "volume-blocked" | "none"
@@ -11,6 +12,8 @@ export interface TvState {
   /** true во время помех при переключении/включении */
   switching: boolean
   osd: Osd
+  /** Модель телевизора (внешний вид корпуса) */
+  model: TvModelId
 }
 
 const initialState: TvState = {
@@ -19,6 +22,7 @@ const initialState: TvState = {
   currentChannelId: null,
   switching: false,
   osd: "none",
+  model: DEFAULT_TV_MODEL,
 }
 
 const VOLUME_STEP = 10
@@ -70,6 +74,9 @@ const tvSlice = createSlice({
     osdHidden(state) {
       state.osd = "none"
     },
+    modelChanged(state, action: PayloadAction<TvModelId>) {
+      state.model = action.payload
+    },
   },
 })
 
@@ -85,6 +92,7 @@ export const {
   switchingEnded,
   osdShown,
   osdHidden,
+  modelChanged,
 } = tvSlice.actions
 
 export default tvSlice.reducer

@@ -134,7 +134,8 @@
   justify-content: center;
   cursor: pointer;
   border: none;
-  background: radial-gradient(circle at 38% 32%, #55555c 0%, #38383e 55%, #2a2a30 100%);
+  color: var(--tv-btn-fg);
+  background: var(--tv-btn-bg);
   box-shadow:
     inset 0 2px 2px rgba(255, 255, 255, 0.28),
     inset 0 -3px 4px rgba(0, 0, 0, 0.55),
@@ -143,7 +144,8 @@
 }
 .tv-btn:active {
   transform: translateY(1px);
-  background: radial-gradient(circle at 38% 32%, #3a3a40 0%, #2c2c31 60%, #242429 100%);
+  color: var(--tv-btn-fg-active);
+  background: var(--tv-btn-bg-active);
   box-shadow:
     inset 0 3px 5px rgba(0, 0, 0, 0.6),
     inset 0 -2px 2px rgba(255, 255, 255, 0.14),
@@ -153,16 +155,94 @@
   outline: 2px solid rgba(125, 255, 92, 0.7);
   outline-offset: 2px;
 }
+.tv-btn-power {
+  color: var(--tv-btn-power-fg);
+}
 
-/* Пластиковый корпус телевизора */
+/* Пластиковый корпус телевизора.
+   Все цвета/радиусы вида — через переменные --tv-*; дефолты = «Электрон»,
+   классы .tv-model-* ниже только переопределяют переменные. */
 .tv-case {
-  background:
-    linear-gradient(160deg, #b9b3a4 0%, #a49e8f 42%, #8f8a7c 100%);
+  --tv-case-bg: linear-gradient(160deg, #b9b3a4 0%, #a49e8f 42%, #8f8a7c 100%);
+  --tv-case-radius: 2.2rem;
+  --tv-bezel-bg: linear-gradient(160deg, #2a2a2e, #101012);
+  --tv-brand-color: #3f3f46;
+  --tv-brand-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+  --tv-label-color: #52525b;
+  --tv-btn-bg: radial-gradient(circle at 38% 32%, #55555c 0%, #38383e 55%, #2a2a30 100%);
+  --tv-btn-bg-active: radial-gradient(circle at 38% 32%, #3a3a40 0%, #2c2c31 60%, #242429 100%);
+  --tv-btn-fg: #d4d4d8;
+  --tv-btn-fg-active: #ffffff;
+  --tv-btn-power-fg: #fca5a5;
+  --tv-knob-bg: radial-gradient(circle at 38% 32%, #55555c, #2a2a30 70%);
+  --tv-led-on: #41ff5e;
+
+  background: var(--tv-case-bg);
+  border-radius: var(--tv-case-radius);
   box-shadow:
     inset 0 2px 4px rgba(255, 255, 255, 0.4),
     inset 0 -6px 18px rgba(0, 0, 0, 0.35),
     0 30px 60px rgba(0, 0, 0, 0.6);
   position: relative;
+}
+
+/* «Рубин» — ламповый, тёмный корпус под дерево, латунь, янтарный LED */
+.tv-model-rubin {
+  --tv-case-bg: linear-gradient(160deg, #7a5230 0%, #5a381d 45%, #3e2512 100%);
+  --tv-case-radius: 1.4rem;
+  --tv-bezel-bg: linear-gradient(160deg, #33261a, #141009);
+  --tv-brand-color: #e0b96b;
+  --tv-brand-shadow: 0 1px 1px rgba(0, 0, 0, 0.6);
+  --tv-label-color: #b8985c;
+  --tv-btn-bg: radial-gradient(circle at 38% 32%, #8a6c3f 0%, #5c4426 55%, #46331b 100%);
+  --tv-btn-bg-active: radial-gradient(circle at 38% 32%, #64502f 0%, #4a3a22 60%, #3a2d19 100%);
+  --tv-btn-fg: #f0e0bd;
+  --tv-knob-bg: radial-gradient(circle at 38% 32%, #8a6c3f, #46331b 70%);
+  --tv-led-on: #ffb347;
+}
+
+/* «Юность» — портативный, красный пластик, алюминиевая рамка */
+.tv-model-yunost {
+  --tv-case-bg: linear-gradient(160deg, #d8523c 0%, #bf3a28 45%, #992b1d 100%);
+  --tv-case-radius: 1.1rem;
+  --tv-bezel-bg: linear-gradient(160deg, #d9d9dc, #a7a7ac);
+  --tv-brand-color: #f5ecd9;
+  --tv-brand-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
+  --tv-label-color: #f2d8cf;
+  --tv-btn-bg: radial-gradient(circle at 38% 32%, #e9e9ec 0%, #bfbfc4 55%, #9e9ea4 100%);
+  --tv-btn-bg-active: radial-gradient(circle at 38% 32%, #c9c9cd 0%, #a8a8ad 60%, #8f8f95 100%);
+  --tv-btn-fg: #3f3f46;
+  --tv-btn-fg-active: #18181b;
+  --tv-btn-power-fg: #b91c1c;
+  --tv-knob-bg: radial-gradient(circle at 38% 32%, #e9e9ec, #9e9ea4 70%);
+}
+
+/* Утопленное CRT-обрамление вокруг экрана */
+.tv-bezel {
+  background: var(--tv-bezel-bg);
+  box-shadow:
+    inset 0 3px 10px rgba(0, 0, 0, 0.9),
+    inset 0 -2px 6px rgba(255, 255, 255, 0.05);
+}
+
+/* Декоративный регулятор на боковой панели */
+.tv-knob {
+  background: var(--tv-knob-bg);
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.25),
+    inset 0 -3px 5px rgba(0, 0, 0, 0.6),
+    0 3px 5px rgba(0, 0, 0, 0.5);
+}
+
+/* Надпись бренда на корпусе */
+.tv-brand {
+  color: var(--tv-brand-color);
+  text-shadow: var(--tv-brand-shadow);
+}
+
+/* Мелкие подписи на корпусе (Power и т.п.) */
+.tv-label {
+  color: var(--tv-label-color);
 }
 /* мелкозернистая текстура пластика (SVG feTurbulence) */
 .tv-case::before {

@@ -30,8 +30,7 @@ export function TVButton({
       }}
       className={cn(
         "tv-btn select-none rounded-full text-[0.62rem] font-bold uppercase tracking-wider",
-        "text-zinc-300 active:text-white",
-        variant === "power" && "text-red-300",
+        variant === "power" && "tv-btn-power",
         className
       )}
     >
