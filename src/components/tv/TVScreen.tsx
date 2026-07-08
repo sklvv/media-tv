@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { useAppSelector } from "@/app/hooks"
 import { PlayerHost } from "@/players/PlayerHost"
+import type { PlayerHandle } from "@/players/types"
 import { providerCapabilities } from "@/players/capabilities"
 import { startNoise, stopNoise, setNoiseVolume } from "@/lib/sounds"
 import { NoiseCanvas } from "./NoiseCanvas"
@@ -20,10 +21,13 @@ export function TVScreen() {
 
   const current = items.find((c) => c.id === currentId) ?? null
   const [errored, setErrored] = useState(false)
+  const playerRef = useRef<PlayerHandle>(null)
+  const [playing, setPlaying] = useState(true)
 
-  // Сброс ошибки при смене канала
+  // Сброс ошибки и состояния воспроизведения при смене канала (новый плеер — автоплей)
   useEffect(() => {
     setErrored(false)
+    setPlaying(true)
   }, [currentId])
 
   const on = power === "on"
@@ -47,12 +51,26 @@ export function TVScreen() {
     if (noiseActive) setNoiseVolume(volume)
   }, [volume, noiseActive])
 
+  // Клик по экрану — toggle play/pause активного плеера
+  const togglePlay = () => {
+    const p = playerRef.current
+    if (!p || !p.capabilities.pause) return
+    if (playing) {
+      p.pause()
+      setPlaying(false)
+    } else {
+      p.play()
+      setPlaying(true)
+    }
+  }
+
   return (
     <div className="relative h-full w-full overflow-hidden bg-black">
       {/* z0: плеер */}
       {showPlayer && current && (
         <PlayerHost
           channel={current}
+          playerRef={playerRef}
           volume={providerCapabilities(current.source.provider).volume ? volume : 0}
           onError={() => setErrored(true)}
         />
@@ -80,8 +98,17 @@ export function TVScreen() {
       {/* z50: анимации питания */}
       <PowerAnimation />
 
-      {/* z30: скан-линии + щит поверх iframe */}
-      <ScanlinesOverlay />
+      {/* z25: индикатор паузы поверх видео */}
+      {showPlayer && !playing && (
+        <div className="pointer-events-none absolute inset-0 z-25 flex items-center justify-center">
+          <span className="phosphor" style={{ fontSize: "3rem", letterSpacing: "0.15em" }}>
+            ❚❚
+          </span>
+        </div>
+      )}
+
+      {/* z30: скан-линии + щит поверх iframe; клик по экрану = play/pause */}
+      <ScanlinesOverlay onScreenClick={showPlayer ? togglePlay : undefined} />
 
       {/* лёгкое фосфорное свечение экрана, когда включён */}
       {on && (
