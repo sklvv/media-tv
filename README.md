@@ -5,19 +5,28 @@
 плейлисты и трансляции через официальные embed-плееры YouTube, Rutube, VK Видео
 и Instagram. Кнопки громкости и питания реально управляют плеером через их API.
 
+[![CI](https://github.com/sklvv/media-tv/actions/workflows/ci.yml/badge.svg)](https://github.com/sklvv/media-tv/actions/workflows/ci.yml)
+
+### ▶ Живое демо: **https://sklvv.github.io/media-tv/**
+
+![Демо: включение, помехи, переключение каналов, OSD громкости](docs/media/demo.gif)
+
 ## Стек
 
-React + TypeScript, Redux Toolkit, shadcn/ui (Tailwind v4), Vite. Настройки —
-в localStorage. UI на русском.
+React 19 + TypeScript, Redux Toolkit, shadcn/ui (Tailwind v4), Vite 8. Настройки —
+в localStorage, без бэкенда. UI на русском. Тесты — Vitest.
 
 ## Команды
 
 ```bash
 npm run dev      # дев-сервер (http://localhost:5173)
 npm run build    # tsc + прод-сборка
-npm run test     # vitest — тесты парсера URL
+npm run test     # vitest — тесты парсера URL, share-codec и импорта
 npm run lint     # oxlint
 ```
+
+CI (GitHub Actions) на каждый push и pull request гоняет `lint → test → build`;
+пуш в `main` дополнительно деплоит сборку на GitHub Pages.
 
 ## Управление
 
@@ -25,17 +34,40 @@ npm run lint     # oxlint
 - Клавиатура: `P` — питание, `↑`/`↓` — канал, `←`/`→` — громкость, `1`–`9` —
   прыжок на канал N.
 - Шестерёнка справа вверху — настройка каналов (добавить/изменить/удалить,
-  перетаскивание для порядка).
+  перетаскивание для порядка), выбор модели корпуса и шаринг каналов ссылкой.
 
-## Архитектура
+## Модели корпуса
 
-- `src/features/{channels,tv}` — Redux-слайсы; `src/app` — store, хуки,
-  персистентность (`createListenerMiddleware`, debounce).
-- `src/lib/url-parser` — распознавание ссылок провайдеров (+ `parse.test.ts`).
-- `src/players` — абстракция `TVPlayer` и адаптеры по провайдерам; `PlayerHost`
-  — единственный мост Redux → императивный API плеера.
-- `src/components/tv` — корпус, экран, помехи, OSD, анимации, кнопки.
-- `src/components/settings` — диалог настройки каналов.
+Три модели переключаются в настройках; каждая — свой набор CSS-переменных `--tv-*`.
 
-Питание не сохраняется: ТВ всегда стартует выключенным — нажатие POWER даёт
-user-gesture для autoplay плеера.
+| Электрон | Рубин | Юность |
+|:---:|:---:|:---:|
+| ![Электрон](docs/media/model-elektron.png) | ![Рубин](docs/media/model-rubin.png) | ![Юность](docs/media/model-yunost.png) |
+
+## Проектные решения
+
+- **Абстракция плеера `TVPlayer` + единый `PlayerHost`.** У каждого провайдера свой
+  embed-API; общий контракт (`play/pause/volume` + `PlayerCapabilities`) прячет их за
+  одним интерфейсом. `PlayerHost` — единственный мост Redux → императивный API плеера,
+  адаптер ремоунтится через `key={channel.id}` при смене канала. Добавить провайдера =
+  дописать парсер + адаптер, ядро не трогаем.
+- **Изящная деградация по возможностям.** У Instagram нет управления громкостью/паузой;
+  вместо no-op UI читает `capabilities` и показывает OSD «ГРОМКОСТЬ НЕДОСТУПНА» — кнопки
+  честно отражают, что умеет плеер.
+- **Синхронные редьюсеры, вся асинхронность в thunks.** Помехи при переключении и
+  анимация выключения — это таймеры; они живут в `tvThunks`, а редьюсеры остаются
+  чистыми и тестируемыми. В Redux — только то, что читают кнопки/OSD/плееры; эфемерный
+  UI (диалоги, поля форм) — локальный `useState`.
+- **`power` намеренно не персистится.** ТВ всегда стартует выключенным: нажатие POWER
+  даёт браузеру user-gesture, без которого autoplay плееров заблокирован. Остальное
+  состояние (каналы, громкость, модель) сохраняется в localStorage с дебаунсом.
+- **postMessage-плееры с очередью команд.** Rutube/VK управляются через `postMessage`:
+  всегда проверка `event.origin` и явный `targetOrigin`, а команды до события
+  `player:ready` копятся в очереди и отправляются, когда плеер готов.
+- **Шаринг каналов без бэкенда.** Список каналов кодируется в base64url(UTF-8 JSON)
+  через `TextEncoder` (обычный `btoa` падает на кириллице) и уезжает в хэш ссылки
+  `#share=…`; при открытии — парсинг, дедуп по нормализованному ключу и merge. Ноль
+  серверов, ссылка самодостаточна.
+
+Подробнее по слоям (`src/features`, `src/players`, `src/lib/url-parser`,
+`src/lib/share`) — в [CLAUDE.md](CLAUDE.md).
