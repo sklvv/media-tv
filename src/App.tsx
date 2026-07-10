@@ -10,20 +10,32 @@ import {
 } from "@/features/tv/tvThunks"
 import { providerCapabilities } from "@/players/capabilities"
 import { playPowerClick } from "@/lib/sounds"
+import { readShareFromLocation, clearShareHash } from "@/lib/share/link"
+import { prepareImport, type ImportPreview } from "@/features/channels/importChannels"
 import { RetroTV } from "@/components/tv/RetroTV"
 import { SettingsDialog } from "@/components/settings/SettingsDialog"
+import { ImportDialog } from "@/components/settings/ImportDialog"
 
 function App() {
   const dispatch = useAppDispatch()
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [pendingImport, setPendingImport] = useState<ImportPreview | null>(() => {
+    const shared = readShareFromLocation()
+    return shared ? prepareImport(shared) : null
+  })
   const power = useAppSelector((s) => s.tv.power)
   const currentId = useAppSelector((s) => s.tv.currentChannelId)
   const items = useAppSelector((s) => s.channels.items)
 
+  // Очистка #share= из URL после чтения (идемпотентно)
+  useEffect(() => {
+    clearShareHash()
+  }, [])
+
   // Клавиатурное управление (когда не открыты настройки и не в поле ввода)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (settingsOpen) return
+      if (settingsOpen || pendingImport) return
       const el = e.target as HTMLElement | null
       if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA")) return
 
@@ -71,7 +83,7 @@ function App() {
     }
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
-  }, [dispatch, settingsOpen, power, currentId, items])
+  }, [dispatch, settingsOpen, pendingImport, power, currentId, items])
 
   return (
     <div className="relative flex min-h-full w-full items-center justify-center overflow-auto p-4">
@@ -88,6 +100,13 @@ function App() {
       <RetroTV />
 
       <SettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} />
+
+      {pendingImport && (
+        <ImportDialog
+          preview={pendingImport}
+          onClose={() => setPendingImport(null)}
+        />
+      )}
     </div>
   )
 }

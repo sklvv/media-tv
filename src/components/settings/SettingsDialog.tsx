@@ -10,9 +10,11 @@ import {
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Separator } from "@/components/ui/separator"
 import { Button } from "@/components/ui/button"
-import { Plus } from "lucide-react"
+import { Plus, Share2 } from "lucide-react"
+import { useAppSelector } from "@/app/hooks"
 import { ChannelList } from "./ChannelList"
 import { ChannelForm } from "./ChannelForm"
+import { ShareChannelsView } from "./ShareChannelsView"
 import { TvModelPicker } from "./TvModelPicker"
 
 interface SettingsDialogProps {
@@ -20,10 +22,15 @@ interface SettingsDialogProps {
   onOpenChange: (open: boolean) => void
 }
 
-type Mode = { kind: "list" } | { kind: "add" } | { kind: "edit"; channel: Channel }
+type Mode =
+  | { kind: "list" }
+  | { kind: "add" }
+  | { kind: "edit"; channel: Channel }
+  | { kind: "share" }
 
 export function SettingsDialog({ open, onOpenChange }: SettingsDialogProps) {
   const [mode, setMode] = useState<Mode>({ kind: "list" })
+  const hasChannels = useAppSelector((s) => s.channels.items.length > 0)
 
   const backToList = () => setMode({ kind: "list" })
 
@@ -51,13 +58,25 @@ export function SettingsDialog({ open, onOpenChange }: SettingsDialogProps) {
               />
             </ScrollArea>
             <Separator />
-            <Button
-              variant="secondary"
-              onClick={() => setMode({ kind: "add" })}
-            >
-              <Plus className="size-4" />
-              Добавить канал
-            </Button>
+            <div className="flex gap-2">
+              <Button
+                variant="secondary"
+                className="flex-1"
+                onClick={() => setMode({ kind: "add" })}
+              >
+                <Plus className="size-4" />
+                Добавить канал
+              </Button>
+              <Button
+                variant="secondary"
+                className="flex-1"
+                disabled={!hasChannels}
+                onClick={() => setMode({ kind: "share" })}
+              >
+                <Share2 className="size-4" />
+                Поделиться каналами
+              </Button>
+            </div>
             <Separator />
             <div className="flex flex-col gap-2">
               <div className="text-sm text-muted-foreground">
@@ -72,6 +91,7 @@ export function SettingsDialog({ open, onOpenChange }: SettingsDialogProps) {
         {mode.kind === "edit" && (
           <ChannelForm editing={mode.channel} onDone={backToList} />
         )}
+        {mode.kind === "share" && <ShareChannelsView onDone={backToList} />}
       </DialogContent>
     </Dialog>
   )
